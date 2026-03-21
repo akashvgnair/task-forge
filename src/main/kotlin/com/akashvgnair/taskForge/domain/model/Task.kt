@@ -3,6 +3,7 @@ package com.akashvgnair.taskForge.domain.model
 import com.akashvgnair.taskForge.domain.valueObjects.task.TaskPriority
 import com.akashvgnair.taskForge.domain.valueObjects.task.TaskStatus
 import java.time.Instant
+import java.time.LocalDate
 import java.util.UUID
 
 typealias TaskId = String
@@ -15,7 +16,8 @@ class Task private constructor(
     initialStatus: TaskStatus,
     val createdAt: Instant,
     initialAssigneeId: AssigneeId?,
-    initialPriority: TaskPriority
+    initialPriority: TaskPriority,
+    initialDueDate: LocalDate?
 ) {
 
     var title = initialTitle
@@ -31,6 +33,9 @@ class Task private constructor(
         private set
 
     var priority = initialPriority
+        private set
+
+    var dueDate = initialDueDate
         private set
 
     fun changeStatus(newStatus: TaskStatus) {
@@ -51,6 +56,10 @@ class Task private constructor(
 
     fun changeDescription(newDescription: String) {
         description = newDescription
+    }
+
+    fun changeDueDate(newDueDate: LocalDate?) {
+        dueDate = newDueDate
     }
 
     override fun toString(): String {
@@ -80,7 +89,8 @@ class Task private constructor(
                 initialStatus = TaskStatus.TODO,
                 createdAt = Instant.now(),
                 initialAssigneeId = null,
-                initialPriority = TaskPriority.MEDIUM
+                initialPriority = TaskPriority.MEDIUM,
+                initialDueDate = null
             )
         }
     }

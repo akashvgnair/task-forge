@@ -5,6 +5,7 @@ import com.akashvgnair.taskForge.domain.model.Task
 import com.akashvgnair.taskForge.domain.valueObjects.ValidationResult
 import com.akashvgnair.taskForge.domain.valueObjects.task.TaskPriority
 import com.akashvgnair.taskForge.domain.valueObjects.task.TaskStatus
+import java.time.LocalDate
 
 object TaskValidator {
     private const val MAX_TASK_DESCRIPTION_LENGTH = 500
@@ -14,26 +15,26 @@ object TaskValidator {
         this.validateTitleNotBlank(title, errors)
         this.validateDescriptionNotBlank(description, errors)
         this.validateDescriptionMaxLength(description, errors)
-        if(errors.isNotEmpty()) {
+        if (errors.isNotEmpty()) {
             return ValidationResult.Failure(errors.toList())
         }
         return ValidationResult.Success()
     }
 
     private fun validateTitleNotBlank(title: String, errors: MutableList<String>) {
-        if(title.isBlank()) {
+        if (title.isBlank()) {
             errors.add("Task Cannot be blank")
         }
     }
 
     private fun validateDescriptionNotBlank(description: String, errors: MutableList<String>) {
-        if(description.isBlank()) {
+        if (description.isBlank()) {
             errors.add("Description cannot be blank")
         }
     }
 
     private fun validateDescriptionMaxLength(description: String, errors: MutableList<String>) {
-        if(description.length > MAX_TASK_DESCRIPTION_LENGTH) {
+        if (description.length > MAX_TASK_DESCRIPTION_LENGTH) {
             errors.add("Description must be under 500 characters")
         }
     }
@@ -48,6 +49,17 @@ object TaskValidator {
             return ValidationResult.Failure(errors.toList())
         }
 
+        return ValidationResult.Success()
+    }
+
+    fun validateDueDateChange(oldVal: LocalDate?, newVal: LocalDate?): ValidationResult {
+        val errors: MutableList<String> = mutableListOf()
+        if (oldVal == null && newVal == null) {
+            errors.add("Task cannot be unassigned when it is already not assigned")
+        }
+        if (errors.isNotEmpty()) {
+            return ValidationResult.Failure(errors)
+        }
         return ValidationResult.Success()
     }
 
@@ -137,7 +149,7 @@ object TaskValidator {
         this.validateTitleNotBlank(task.title, errors)
         this.validateDescriptionNotBlank(task.description, errors)
         this.validateDescriptionMaxLength(task.description, errors)
-        if(errors.isNotEmpty()) {
+        if (errors.isNotEmpty()) {
             return ValidationResult.Failure(errors.toList())
         }
         return ValidationResult.Success()

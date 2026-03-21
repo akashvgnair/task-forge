@@ -8,6 +8,7 @@ import com.akashvgnair.taskForge.domain.repositories.TaskRepository
 import com.akashvgnair.taskForge.domain.valueObjects.ValidationResult
 import com.akashvgnair.taskForge.domain.valueObjects.task.TaskPriority
 import com.akashvgnair.taskForge.domain.valueObjects.task.TaskStatus
+import java.time.LocalDate
 
 class TaskService(private val taskRepository: TaskRepository) {
     private val taskNotFoundError = "Task not found!"
@@ -110,5 +111,20 @@ class TaskService(private val taskRepository: TaskRepository) {
     fun getAllTasks(): TaskResult<List<Task>> {
         val tasks = taskRepository.findAll()
         return TaskResult.Success(tasks)
+    }
+
+    fun changeDueDate(id: TaskId, newDueDate: LocalDate?): TaskResult<Task> {
+        val task = taskRepository.findById(id) ?: return TaskResult.Failure(listOf(taskNotFoundError))
+        when (val result = TaskValidator.validateDueDateChange(task.dueDate, newDueDate)) {
+            is ValidationResult.Failure -> {
+                return TaskResult.Failure(result.errors)
+            }
+
+            is ValidationResult.Success -> {
+                task.changeDueDate(newDueDate)
+                taskRepository.save(task)
+                return TaskResult.Success(task)
+            }
+        }
     }
 }

@@ -21,6 +21,7 @@ object TaskFormatter {
         Priority:    ${task.priority}
         Assignee:    ${task.assigneeId ?: "Unassigned"}
         Created:     ${task.createdAt}
+        Due Date:    ${task.dueDate ?: ""}
         ---
     """.trimIndent()
     }
