@@ -4,27 +4,39 @@ import com.akashvgnair.taskForge.application.validation.TaskValidator
 import com.akashvgnair.taskForge.domain.model.AssigneeId
 import com.akashvgnair.taskForge.domain.model.Task
 import com.akashvgnair.taskForge.domain.model.TaskId
+import com.akashvgnair.taskForge.domain.model.TaskOperations
 import com.akashvgnair.taskForge.domain.repositories.TaskRepository
 import com.akashvgnair.taskForge.domain.valueObjects.ValidationResult
 import com.akashvgnair.taskForge.domain.valueObjects.task.TaskPriority
+import com.akashvgnair.taskForge.domain.valueObjects.task.TaskResult
 import com.akashvgnair.taskForge.domain.valueObjects.task.TaskStatus
 import java.time.LocalDate
 
-class TaskService(private val taskRepository: TaskRepository) {
+class TaskService(private val taskRepository: TaskRepository) :
+    TaskOperations {
     private val taskNotFoundError = "Task not found!"
-    fun createTask(title: String, description: String): TaskResult<Task> {
-        when (val result = TaskValidator.validateTaskCreation(title, description)) {
+    override fun createTask(name: String, description: String): TaskResult<Task> {
+        when (val result = TaskValidator.validateTaskCreation(name, description)) {
             is ValidationResult.Failure -> {
                 return TaskResult.Failure(result.errors)
             }
 
             is ValidationResult.Success -> {
-                val task = Task.from(title, description)
+                val task = Task.from(name, description)
                 taskRepository.save(task)
                 return TaskResult.Success(task)
             }
         }
 
+    }
+
+    override fun deleteTask(taskId: TaskId): TaskResult<Boolean> {
+        val task = taskRepository.findById(taskId) ?: return TaskResult.Failure(listOf(taskNotFoundError))
+        val result = taskRepository.delete(task)
+        return when(result) {
+            true -> TaskResult.Success(true)
+            false -> TaskResult.Failure(listOf("Error occurred while deleting the task."))
+        }
     }
 
     fun changeTitle(taskId: TaskId, newTitle: String): TaskResult<Task> {
@@ -88,23 +100,30 @@ class TaskService(private val taskRepository: TaskRepository) {
         }
     }
 
-    fun assignTask(id: TaskId, newAssigneeId: AssigneeId): TaskResult<Task> {
-        val task = taskRepository.findById(id) ?: return TaskResult.Failure(listOf(taskNotFoundError))
-        when (val result = TaskValidator.validateAssigneeChange(task.assigneeId, newAssigneeId)) {
+    override fun assignTask(taskId: TaskId, userId: AssigneeId): TaskResult<Task> {
+        val task = taskRepository.findById(taskId) ?: return TaskResult.Failure(listOf(taskNotFoundError))
+        when (val result = TaskValidator.validateAssigneeChange(task.assigneeId, userId)) {
             is ValidationResult.Failure -> {
                 return TaskResult.Failure(result.errors)
             }
 
             is ValidationResult.Success -> {
-                task.assign(newAssigneeId)
+                task.assign(userId)
                 taskRepository.save(task)
                 return TaskResult.Success(task)
             }
         }
     }
 
-    fun getTask(id: TaskId): TaskResult<Task> {
-        val task = taskRepository.findById(id) ?: return TaskResult.Failure(listOf(taskNotFoundError))
+    override fun unAssignTask(taskId: TaskId): TaskResult<Task> {
+        val task = taskRepository.findById(taskId) ?: return TaskResult.Failure(listOf(taskNotFoundError))
+        task.unassign()
+        taskRepository.save(task)
+        return TaskResult.Success(task)
+    }
+
+    override fun getTask(taskId: TaskId): TaskResult<Task> {
+        val task = taskRepository.findById(taskId) ?: return TaskResult.Failure(listOf(taskNotFoundError))
         return TaskResult.Success(task)
     }
 

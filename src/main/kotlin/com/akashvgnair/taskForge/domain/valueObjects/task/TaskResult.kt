@@ -1,6 +1,4 @@
-package com.akashvgnair.taskForge.application.services
-
-import com.akashvgnair.taskForge.domain.model.Task
+package com.akashvgnair.taskForge.domain.valueObjects.task
 
 sealed class TaskResult<T> {
     class Success<T>(val result: T) : TaskResult<T>()
