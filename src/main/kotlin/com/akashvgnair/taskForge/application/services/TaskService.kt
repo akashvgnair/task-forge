@@ -96,7 +96,7 @@ class TaskService(private val taskRepository: TaskRepository) {
             }
 
             is ValidationResult.Success -> {
-                task.changeAssignedId(newAssigneeId)
+                task.assign(newAssigneeId)
                 taskRepository.save(task)
                 return TaskResult.Success(task)
             }

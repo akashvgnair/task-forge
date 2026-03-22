@@ -10,7 +10,7 @@ typealias TaskId = String
 typealias AssigneeId = String
 
 class Task private constructor(
-    val id: TaskId,
+    override val id: TaskId,
     initialTitle: String,
     initialDescription: String,
     initialStatus: TaskStatus,
@@ -18,7 +18,7 @@ class Task private constructor(
     initialAssigneeId: AssigneeId?,
     initialPriority: TaskPriority,
     initialDueDate: LocalDate?
-) {
+) : ProjectItem(id, initialTitle, createdAt), Assignable {
 
     var title = initialTitle
         private set
@@ -42,7 +42,7 @@ class Task private constructor(
         status = newStatus
     }
 
-    fun changeAssignedId(newAssignedId: AssigneeId?) {
+    private fun changeAssignedId(newAssignedId: AssigneeId?) {
         assigneeId = newAssignedId
     }
 
@@ -77,6 +77,18 @@ class Task private constructor(
 
     override fun hashCode(): Int {
         return id.hashCode()
+    }
+
+    override fun estimateEffort(): Int {
+        return priority.effort
+    }
+
+    override fun assign(userId: String) {
+        changeAssignedId(userId)
+    }
+
+    override fun unassign() {
+        changeAssignedId(null)
     }
 
 
