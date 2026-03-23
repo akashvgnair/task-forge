@@ -1,6 +1,7 @@
 package com.akashvgnair.taskForge.domain.model
 
 import com.akashvgnair.taskForge.domain.valueObjects.SprintResult
+import com.akashvgnair.taskForge.domain.valueObjects.TaskId
 import java.time.LocalDate
 
 interface SprintOperations {

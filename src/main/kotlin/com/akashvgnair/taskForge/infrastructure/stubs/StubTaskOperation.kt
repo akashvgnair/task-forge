@@ -1,17 +1,20 @@
 package com.akashvgnair.taskForge.infrastructure.stubs
 
 import com.akashvgnair.taskForge.domain.model.Task
-import com.akashvgnair.taskForge.domain.model.TaskId
 import com.akashvgnair.taskForge.domain.model.TaskOperations
+import com.akashvgnair.taskForge.domain.valueObjects.TaskId
+import com.akashvgnair.taskForge.domain.valueObjects.UserId
+import com.akashvgnair.taskForge.domain.valueObjects.task.TaskDescription
 import com.akashvgnair.taskForge.domain.valueObjects.task.TaskResult
+import com.akashvgnair.taskForge.domain.valueObjects.task.TaskTitle
 
 class StubTaskOperation : TaskOperations {
     val calls: MutableList<String> = mutableListOf()
-    private val task = Task.from("Base title", "Base description")
+    private val task = Task.from(TaskTitle("Base title"), TaskDescription("Base description"))
 
     override fun createTask(
-        name: String,
-        description: String
+        name: TaskTitle,
+        description: TaskDescription
     ): TaskResult<Task> {
         calls.add("Create task called. $name")
         return TaskResult.Success(task)
@@ -29,7 +32,7 @@ class StubTaskOperation : TaskOperations {
 
     override fun assignTask(
         taskId: TaskId,
-        userId: String
+        userId: UserId
     ): TaskResult<Task> {
         calls.add("Assign a task. $taskId with user $userId")
         return TaskResult.Success(task)

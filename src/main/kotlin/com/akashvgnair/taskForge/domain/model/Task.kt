@@ -1,24 +1,25 @@
 package com.akashvgnair.taskForge.domain.model
 
+import com.akashvgnair.taskForge.domain.valueObjects.TaskId
+import com.akashvgnair.taskForge.domain.valueObjects.UserId
+import com.akashvgnair.taskForge.domain.valueObjects.task.TaskDescription
 import com.akashvgnair.taskForge.domain.valueObjects.task.TaskPriority
 import com.akashvgnair.taskForge.domain.valueObjects.task.TaskStatus
+import com.akashvgnair.taskForge.domain.valueObjects.task.TaskTitle
 import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
 
-typealias TaskId = String
-typealias AssigneeId = String
-
 class Task private constructor(
     override val id: TaskId,
-    initialTitle: String,
-    initialDescription: String,
+    initialTitle: TaskTitle,
+    initialDescription: TaskDescription,
     initialStatus: TaskStatus,
     val createdAt: Instant,
-    initialAssigneeId: AssigneeId?,
+    initialAssigneeId: UserId?,
     initialPriority: TaskPriority,
     initialDueDate: LocalDate?
-) : ProjectItem(id, initialTitle, createdAt), Assignable {
+) : ProjectItem<TaskId>(id, initialTitle, createdAt), Assignable {
 
     var title = initialTitle
         private set
@@ -38,52 +39,36 @@ class Task private constructor(
     var dueDate = initialDueDate
         private set
 
-    fun changeStatus(newStatus: TaskStatus) {
+    internal fun changeStatus(newStatus: TaskStatus) {
         status = newStatus
     }
 
-    private fun changeAssignedId(newAssignedId: AssigneeId?) {
+    private fun changeAssignedId(newAssignedId: UserId?) {
         assigneeId = newAssignedId
     }
 
-    fun changePriority(newPriority: TaskPriority) {
+    internal fun changePriority(newPriority: TaskPriority) {
         priority = newPriority
     }
 
-    fun changeTitle(newTitle: String) {
+    internal fun changeTitle(newTitle: TaskTitle) {
         title = newTitle
     }
 
-    fun changeDescription(newDescription: String) {
+    internal fun changeDescription(newDescription: TaskDescription) {
         description = newDescription
     }
 
-    fun changeDueDate(newDueDate: LocalDate?) {
+    internal fun changeDueDate(newDueDate: LocalDate?) {
         dueDate = newDueDate
     }
 
-    override fun toString(): String {
-        return "Task(id='$id', createdAt=$createdAt, title='$title', description='$description', status=$status, assignedId=$assigneeId, priority=$priority)"
-    }
-
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (javaClass != other?.javaClass) return false
-
-        other as Task
-
-        return id == other.id
-    }
-
-    override fun hashCode(): Int {
-        return id.hashCode()
-    }
 
     override fun estimateEffort(): Int {
         return priority.effort
     }
 
-    override fun assign(userId: String) {
+    override fun assign(userId: UserId) {
         changeAssignedId(userId)
     }
 
@@ -91,11 +76,15 @@ class Task private constructor(
         changeAssignedId(null)
     }
 
+    override fun toString(): String {
+        return "Task(id=$id, createdAt=$createdAt, title=$title, description=$description, status=$status, assigneeId=$assigneeId, priority=$priority, dueDate=$dueDate)"
+    }
+
 
     companion object {
-        fun from(title: String, description: String): Task {
+        internal fun from(title: TaskTitle, description: TaskDescription): Task {
             return Task(
-                id = UUID.randomUUID().toString(),
+                id = TaskId(UUID.randomUUID().toString()),
                 initialTitle = title,
                 initialDescription = description,
                 initialStatus = TaskStatus.TODO,

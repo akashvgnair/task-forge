@@ -1,10 +1,10 @@
 package com.akashvgnair.taskForge.infrastructure.persistence
 
 import com.akashvgnair.taskForge.domain.model.Task
-import com.akashvgnair.taskForge.domain.model.TaskId
 import com.akashvgnair.taskForge.domain.repositories.TaskRepository
+import com.akashvgnair.taskForge.domain.valueObjects.TaskId
 
-object InMemoryTaskRepository: TaskRepository {
+object InMemoryTaskRepository : TaskRepository {
     private val tasks: MutableMap<TaskId, Task> = mutableMapOf()
 
     override fun save(task: Task) {

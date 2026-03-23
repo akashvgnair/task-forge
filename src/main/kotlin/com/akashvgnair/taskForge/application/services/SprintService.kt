@@ -5,10 +5,10 @@ import com.akashvgnair.taskForge.domain.model.Sprint
 import com.akashvgnair.taskForge.domain.model.SprintId
 import com.akashvgnair.taskForge.domain.model.SprintOperations
 import com.akashvgnair.taskForge.domain.model.Task
-import com.akashvgnair.taskForge.domain.model.TaskId
 import com.akashvgnair.taskForge.domain.model.TaskOperations
 import com.akashvgnair.taskForge.domain.repositories.SprintRepository
 import com.akashvgnair.taskForge.domain.valueObjects.SprintResult
+import com.akashvgnair.taskForge.domain.valueObjects.TaskId
 import com.akashvgnair.taskForge.domain.valueObjects.task.TaskResult
 import java.time.LocalDate
 

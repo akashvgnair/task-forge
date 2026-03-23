@@ -1,16 +1,18 @@
 package com.akashvgnair.taskForge.application.validation
 
-import com.akashvgnair.taskForge.domain.model.AssigneeId
 import com.akashvgnair.taskForge.domain.model.Task
+import com.akashvgnair.taskForge.domain.valueObjects.UserId
 import com.akashvgnair.taskForge.domain.valueObjects.ValidationResult
+import com.akashvgnair.taskForge.domain.valueObjects.task.TaskDescription
 import com.akashvgnair.taskForge.domain.valueObjects.task.TaskPriority
 import com.akashvgnair.taskForge.domain.valueObjects.task.TaskStatus
+import com.akashvgnair.taskForge.domain.valueObjects.task.TaskTitle
 import java.time.LocalDate
 
 object TaskValidator {
     private const val MAX_TASK_DESCRIPTION_LENGTH = 500
 
-    fun validateTaskCreation(title: String, description: String): ValidationResult {
+    fun validateTaskCreation(title: TaskTitle, description: TaskDescription): ValidationResult {
         val errors = mutableListOf<String>()
         this.validateTitleNotBlank(title, errors)
         this.validateDescriptionNotBlank(description, errors)
@@ -21,25 +23,25 @@ object TaskValidator {
         return ValidationResult.Success()
     }
 
-    private fun validateTitleNotBlank(title: String, errors: MutableList<String>) {
-        if (title.isBlank()) {
+    private fun validateTitleNotBlank(title: TaskTitle, errors: MutableList<String>) {
+        if (title.value.isBlank()) {
             errors.add("Task Cannot be blank")
         }
     }
 
-    private fun validateDescriptionNotBlank(description: String, errors: MutableList<String>) {
-        if (description.isBlank()) {
+    private fun validateDescriptionNotBlank(description: TaskDescription, errors: MutableList<String>) {
+        if (description.value.isBlank()) {
             errors.add("Description cannot be blank")
         }
     }
 
-    private fun validateDescriptionMaxLength(description: String, errors: MutableList<String>) {
-        if (description.length > MAX_TASK_DESCRIPTION_LENGTH) {
+    private fun validateDescriptionMaxLength(description: TaskDescription, errors: MutableList<String>) {
+        if (description.value.length > MAX_TASK_DESCRIPTION_LENGTH) {
             errors.add("Description must be under 500 characters")
         }
     }
 
-    fun validateTitleChange(oldVal: String, newVal: String): ValidationResult {
+    fun validateTitleChange(oldVal: TaskTitle, newVal: TaskTitle): ValidationResult {
         val errors = mutableListOf<String>()
         if (oldVal == newVal) {
             errors.add("Title cannot be same")
@@ -64,7 +66,7 @@ object TaskValidator {
     }
 
 
-    fun validateDescriptionChange(oldVal: String, newVal: String): ValidationResult {
+    fun validateDescriptionChange(oldVal: TaskDescription, newVal: TaskDescription): ValidationResult {
         val errors = mutableListOf<String>()
 
         if (oldVal == newVal) {
@@ -132,7 +134,7 @@ object TaskValidator {
         return ValidationResult.Success()
     }
 
-    fun validateAssigneeChange(oldVal: AssigneeId?, newVal: AssigneeId): ValidationResult {
+    fun validateAssigneeChange(oldVal: UserId?, newVal: UserId): ValidationResult {
         val errors = mutableListOf<String>()
         if (oldVal == newVal) {
             errors.add("Assignee cannot be the same")

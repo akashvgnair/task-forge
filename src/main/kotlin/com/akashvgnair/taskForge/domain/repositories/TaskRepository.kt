@@ -1,7 +1,7 @@
 package com.akashvgnair.taskForge.domain.repositories
 
 import com.akashvgnair.taskForge.domain.model.Task
-import com.akashvgnair.taskForge.domain.model.TaskId
+import com.akashvgnair.taskForge.domain.valueObjects.TaskId
 
 interface TaskRepository {
     fun save(task: Task)
