@@ -1,14 +1,14 @@
 package com.akashvgnair.taskForge.infrastructure.persistence
 
 import com.akashvgnair.taskForge.domain.model.Sprint
-import com.akashvgnair.taskForge.domain.model.SprintId
 import com.akashvgnair.taskForge.domain.repositories.SprintRepository
+import com.akashvgnair.taskForge.domain.valueObjects.SprintId
 
 object InMemorySprintRepository : SprintRepository {
     private val sprintMap = mutableMapOf<SprintId, Sprint>()
 
-    override fun save(sprint: Sprint) {
-        sprintMap[sprint.id] = sprint
+    override fun save(item: Sprint) {
+        sprintMap[item.id] = item
     }
 
     override fun findById(id: SprintId): Sprint? {
@@ -19,7 +19,7 @@ object InMemorySprintRepository : SprintRepository {
         return sprintMap.values.toList()
     }
 
-    override fun delete(sprint: Sprint): Boolean {
-        return sprintMap.remove(sprint.id) != null
+    override fun delete(id: SprintId): Boolean {
+        return sprintMap.remove(id) != null
     }
 }

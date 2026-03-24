@@ -1,11 +1,9 @@
 package com.akashvgnair.taskForge.domain.model
 
+import com.akashvgnair.taskForge.domain.valueObjects.SprintId
 import com.akashvgnair.taskForge.domain.valueObjects.TaskId
-import jdk.jfr.Description
 import java.time.LocalDate
 import java.util.UUID
-
-typealias SprintId = String
 
 class Sprint private constructor(
     val id: SprintId,
@@ -53,7 +51,7 @@ class Sprint private constructor(
             taskIds: List<TaskId> = emptyList()
         ): Sprint {
             val id = UUID.randomUUID().toString()
-            return Sprint(id, name, description, startDate, endDate, taskIds)
+            return Sprint(SprintId(id), name, description, startDate, endDate, taskIds)
         }
     }
 }
