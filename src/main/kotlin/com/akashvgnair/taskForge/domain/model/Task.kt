@@ -1,5 +1,7 @@
 package com.akashvgnair.taskForge.domain.model
 
+import com.akashvgnair.taskForge.domain.model.state.TaskState
+import com.akashvgnair.taskForge.domain.model.state.TodoState
 import com.akashvgnair.taskForge.domain.valueObjects.TaskId
 import com.akashvgnair.taskForge.domain.valueObjects.UserId
 import com.akashvgnair.taskForge.domain.valueObjects.task.TaskDescription
@@ -14,12 +16,13 @@ class Task private constructor(
     override val id: TaskId,
     initialTitle: TaskTitle,
     initialDescription: TaskDescription,
-    initialStatus: TaskStatus,
     val createdAt: Instant,
     initialAssigneeId: UserId?,
     initialPriority: TaskPriority,
     initialDueDate: LocalDate?
 ) : ProjectItem<TaskId>(id, initialTitle, createdAt), Assignable {
+
+    private var state: TaskState = TodoState()
 
     var title = initialTitle
         private set
@@ -27,8 +30,8 @@ class Task private constructor(
     var description = initialDescription
         private set
 
-    var status = initialStatus
-        private set
+    val status: TaskStatus
+        get() = state.status
 
     var assigneeId = initialAssigneeId
         private set
@@ -39,8 +42,20 @@ class Task private constructor(
     var dueDate = initialDueDate
         private set
 
-    internal fun changeStatus(newStatus: TaskStatus) {
-        status = newStatus
+    internal fun moveToInprogress() {
+        state = state.moveToInProgress()
+    }
+
+    internal fun moveToInReview() {
+        state = state.moveToInReview()
+    }
+
+    internal fun moveToDone() {
+        state = state.moveToDone()
+    }
+
+    internal fun moveToTodo() {
+        state = state.moveToTodo()
     }
 
     private fun changeAssignedId(newAssignedId: UserId?) {
@@ -87,7 +102,6 @@ class Task private constructor(
                 id = TaskId(UUID.randomUUID().toString()),
                 initialTitle = title,
                 initialDescription = description,
-                initialStatus = TaskStatus.TODO,
                 createdAt = Instant.now(),
                 initialAssigneeId = null,
                 initialPriority = TaskPriority.MEDIUM,

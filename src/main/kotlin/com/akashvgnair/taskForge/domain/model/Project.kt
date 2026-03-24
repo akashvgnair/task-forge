@@ -60,7 +60,12 @@ class Project(override val id: ProjectId, val name: ProjectName) : Entity<Projec
     fun moveTaskStatus(taskId: TaskId, newStatus: TaskStatus): Task? {
         val task = tasks[taskId] ?: return null
         val oldStatus = task.status
-        task.changeStatus(newStatus)
+        when (newStatus) {
+            TaskStatus.TODO -> task.moveToTodo()
+            TaskStatus.IN_PROGRESS -> task.moveToInprogress()
+            TaskStatus.IN_REVIEW -> task.moveToInReview()
+            TaskStatus.DONE -> task.moveToDone()
+        }
         tasks[taskId] = task
         events.add(TaskStatusChanged(taskId, oldStatus, newStatus))
         return task
